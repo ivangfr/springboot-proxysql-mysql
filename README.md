@@ -1,6 +1,9 @@
 # springboot-proxysql-mysql
 
-The goal of this project is to use [`ProxySQL`](https://proxysql.com/) to load balance requests from a [`Spring Boot`](https://docs.spring.io/spring-boot/index.html) application to [`MySQL`](https://www.mysql.com/) Replication Master-Slave Cluster.
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+[![Buy Me A Coffee](https://img.shields.io/badge/Buy%20Me%20A%20Coffee-ivan.franchin-FFDD00?logo=buymeacoffee&logoColor=black)](https://buymeacoffee.com/ivan.franchin)
+
+The goal of this project is to use [`ProxySQL`](https://proxysql.com/) to load balance requests from a [`Spring Boot`](https://docs.spring.io/spring-boot/index.html) application to a [`MySQL`](https://www.mysql.com/) Replication Master-Slave Cluster.
 
 ## Proof-of-Concepts & Articles
 
@@ -10,9 +13,9 @@ On [ivangfr.github.io](https://ivangfr.github.io), I have compiled my Proof-of-C
 
 - \[**Medium**\] [**Optimizing Spring Boot’s Connection to MySQL Master-Slave Clusters with ProxySQL**](https://medium.com/@ivangfr/optimizing-spring-boots-connection-to-mysql-master-slave-clusters-with-proxysql-af275a0a4cea)
 
-## Project Architecture
+## Project Overview
 
-![project-diagram](documentation/project-diagram.jpeg)
+![project-overview](documentation/project-overview.png)
 
 ## Applications
 
@@ -22,7 +25,7 @@ On [ivangfr.github.io](https://ivangfr.github.io), I have compiled my Proof-of-C
 
 - ### ProxySQL
 
-  [`ProxySQL`](https://proxysql.com/) is an open-source, high-performance `MySQL` proxy server. It sits between application and database servers, accepting incoming traffic from `MySQL` clients and forwarding it to backend `MySQL` servers. In this project, we set two `hostgroups`: `writer=10` and `reader=20`. Those hostgroups say to which database servers write or read requests should go. The `MySQL` master belongs to the `writer` hostgroup. On the other hand, the slaves belong to the `reader` hostgroup.
+  [`ProxySQL`](https://proxysql.com/) is an open-source, high-performance `MySQL` proxy server. It sits between application and database servers, accepting incoming traffic from `MySQL` clients and forwarding it to backend `MySQL` servers. In this project, we set two `hostgroups`: `writer=10` and `reader=20`. Those hostgroups determine which database servers write or read requests go to. The `MySQL` master belongs to the `writer` hostgroup. On the other hand, the slaves belong to the `reader` hostgroup.
 
 - ### customer-api
 
@@ -104,7 +107,7 @@ On [ivangfr.github.io](https://ivangfr.github.io), I have compiled my Proof-of-C
 
 ## Check ProxySQL configuration
 
-- In a terminal and inside the `springboot-proxysql-mysql` root folder, run the script below to connect to `ProxySQL` command line terminal:
+- In a terminal, inside the `springboot-proxysql-mysql` root folder, run the script below to connect to `ProxySQL` command line terminal:
   ```bash
   ./proxysql-admin.sh
   ```
@@ -123,7 +126,7 @@ On [ivangfr.github.io](https://ivangfr.github.io), I have compiled my Proof-of-C
 
 ## Start customer-api
 
-- In a terminal and navigate to the `springboot-proxysql-mysql` root folder;
+- In a terminal, navigate to the `springboot-proxysql-mysql` root folder;
 
 - Run the following Maven command to start the application:
   ```bash
@@ -164,7 +167,7 @@ On [ivangfr.github.io](https://ivangfr.github.io), I have compiled my Proof-of-C
      -d '{"firstName": "Ivan", "lastName": "Franchin"}'
    ```
    
-8. Go to `mysql-master` terminal and run the following `SELECT` command:
+8. Go to `mysql-master` terminal and run the following <a name="general-log-select" id="general-log-select"></a>`SELECT` command:
    ```bash
    SELECT event_time, command_type, SUBSTRING(argument,1,250) argument FROM mysql.general_log
    WHERE command_type = 'Query' AND (argument LIKE 'insert into customers %' OR argument LIKE 'select c1_0.id%' OR argument LIKE 'update customers %' OR argument LIKE 'delete from customers %');
@@ -179,20 +182,14 @@ On [ivangfr.github.io](https://ivangfr.github.io), I have compiled my Proof-of-C
    +----------------------------+--------------+-------------------------------------------------------------------------------------------------------------------------------------------------+
    ```
    
-   > **Note**: If you run the same `SELECT` in the slave's terminal, you will see that just the `mysql-master` processed the `insert` command. By the way, all inserts, updates, and deletes are executed on `mysql-master`.
+   > **Note**: If you run the same `SELECT` in the slave's terminal, you will see that only the `mysql-master` processed the `insert` command. By the way, all inserts, updates, and deletes are executed on `mysql-master`.
 
-9. Now, let's call to the `GET` endpoint to retrieve `customer 1`. For it, go to `curl` terminal and run:
+9. Now, let's call the `GET` endpoint to retrieve `customer 1`. To do so, go to `curl` terminal and run:
    ```bash
    curl -i http://localhost:8080/api/customers/1
    ```
 
-10. If you run, in one of the slave's terminal, the `SELECT` command below:
-    ```bash
-    SELECT event_time, command_type, SUBSTRING(argument,1,250) argument FROM mysql.general_log
-    WHERE command_type = 'Query' AND (argument LIKE 'insert into customers %' OR argument LIKE 'select c1_0.id%' OR argument LIKE 'update customers %' OR argument LIKE 'delete from customers %');
-    ```
-
-    It should return:
+10. If you run, in one of the slave's terminal, the same **[`SELECT` command](#general-log-select)** from step 8, it should return:
     ```text
     +----------------------------+--------------+-------------------------------------------------------------------------------------------------------------------+
     | event_time                 | command_type | argument                                                                                                          |
@@ -202,20 +199,14 @@ On [ivangfr.github.io](https://ivangfr.github.io), I have compiled my Proof-of-C
     ```
     > **Note**: Just one slave should process it.
 
-11. Next, let's `UPDATE` the `customer 1`. For it, go to the `curl` terminal and run:
+11. Next, let's `UPDATE` the `customer 1`. To do so, go to the `curl` terminal and run:
     ```bash
     curl -i -X PUT http://localhost:8080/api/customers/1 \
       -H 'Content-Type: application/json' \
       -d '{"firstName": "Ivan2", "lastName": "Franchin2"}'
     ```
 
-12. Running the following `SELECT` inside the `mysql-master` terminal:
-    ```bash
-    SELECT event_time, command_type, SUBSTRING(argument,1,250) argument FROM mysql.general_log
-    WHERE command_type = 'Query' AND (argument LIKE 'insert into customers %' OR argument LIKE 'select c1_0.id%' OR argument LIKE 'update customers %' OR argument LIKE 'delete from customers %');
-    ```
-
-    It should return:
+12. Run the same **[`SELECT` command](#general-log-select)** from step 8 inside the `mysql-master` terminal. It should return:
     ```text
     +----------------------------+--------------+-------------------------------------------------------------------------------------------------------------------------------------------------+
     | event_time                 | command_type | argument                                                                                                                                        |
@@ -226,18 +217,12 @@ On [ivangfr.github.io](https://ivangfr.github.io), I have compiled my Proof-of-C
     ```
     > **Note**: During an update, Hibernate/JPA does a select before performing the record update. So, you should see another select on one of the slaves. 
 
-13. Finally, let's `DELETE` the `customer 1`. For it, go to the `curl` terminal and run:
+13. Finally, let's `DELETE` the `customer 1`. To do so, go to the `curl` terminal and run:
     ```bash
     curl -i -X DELETE http://localhost:8080/api/customers/1
     ```
 
-14. Running the following `SELECT` inside the `mysql-master` terminal:
-    ```bash
-    SELECT event_time, command_type, SUBSTRING(argument,1,250) argument FROM mysql.general_log
-    WHERE command_type = 'Query' AND (argument LIKE 'insert into customers %' OR argument LIKE 'select c1_0.id%' OR argument LIKE 'update customers %' OR argument LIKE 'delete from customers %');
-    ```
-
-    It should return:
+14. Run the same **[`SELECT` command](#general-log-select)** from step 8 inside the `mysql-master` terminal. It should return:
     ```text
     +----------------------------+--------------+-------------------------------------------------------------------------------------------------------------------------------------------------+
     | event_time                 | command_type | argument                                                                                                                                        |
@@ -253,7 +238,48 @@ On [ivangfr.github.io](https://ivangfr.github.io), I have compiled my Proof-of-C
 
 - To stop the `customer-api` application, go to the terminal where it's running and press `Ctrl+C`;
 - In order to get out of the `MySQL Monitors` type `exit`;
-- To stop and remove `MySQL`s and `ProxySQL` containers, network and volumes, make sure you are inside the `springboot-proxysql-mysql` root folder and run the following script:
+- To stop and remove the `MySQL` and `ProxySQL` containers, network and volumes, make sure you are inside the `springboot-proxysql-mysql` root folder and run the following script:
   ```bash
   ./shutdown-environment.sh
   ```
+
+## Running Tests
+
+- In a terminal, make sure you are inside the `springboot-proxysql-mysql` root folder.
+
+- Run the command below to start the **Unit Tests** for `customer-api`:
+  ```bash
+  ./mvnw clean test --projects customer-api
+  ```
+
+## Code Formatting
+
+Uses [Spotless Maven Plugin](https://github.com/diffplug/spotless/tree/main/plugin-maven) + [Google Java Format](https://github.com/google/google-java-format) for automated formatting.
+
+- **Check formatting:**
+
+  ```bash
+  ./mvnw spotless:check
+  ```
+
+- **Auto-fix formatting:**
+
+  ```bash
+  ./mvnw spotless:apply
+  ```
+
+Formatting is enforced automatically during `./mvnw test`.
+
+## How to optimize PNG screenshots in documentation folder
+
+\[**Medium**\]: [**How I Reduce GIF and Screenshot Sizes for My Technical Articles on macOS**](https://medium.com/itnext/how-i-reduce-gif-and-screenshot-sizes-for-my-technical-articles-on-macos-7fea331afc68)
+
+## Support
+
+If you find this useful, consider buying me a coffee:
+
+<a href="https://buymeacoffee.com/ivan.franchin"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me A Coffee" height="50"></a>
+
+## License
+
+This project is licensed under the [MIT License](./LICENSE).
