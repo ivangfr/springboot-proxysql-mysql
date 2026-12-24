@@ -243,6 +243,15 @@ On [ivangfr.github.io](https://ivangfr.github.io), I have compiled my Proof-of-C
   ./shutdown-environment.sh
   ```
 
+## Running Tests
+
+- In a terminal, make sure you are inside the `springboot-proxysql-mysql` root folder.
+
+- Run the command below to start the **Unit Tests** for `customer-api`:
+  ```bash
+  ./mvnw clean test --projects customer-api
+  ```
+
 ## Code Formatting
 
 Uses [Spotless Maven Plugin](https://github.com/diffplug/spotless/tree/main/plugin-maven) + [Google Java Format](https://github.com/google/google-java-format) for automated formatting.

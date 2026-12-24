@@ -43,8 +43,7 @@ public class CustomerController {
   @PostMapping
   public CustomerResponse createCustomer(
       @Valid @RequestBody CreateCustomerRequest createCustomerRequest) {
-    Customer customer = Customer.from(createCustomerRequest);
-    customer = customerService.saveCustomer(customer);
+    Customer customer = customerService.saveCustomer(createCustomerRequest.toDomain());
     return CustomerResponse.from(customer);
   }
 
@@ -52,15 +51,15 @@ public class CustomerController {
   public CustomerResponse updateCustomer(
       @PathVariable Long id, @Valid @RequestBody UpdateCustomerRequest updateCustomerRequest) {
     Customer customer = customerService.validateAndGetCustomer(id);
-    Customer.updateFrom(updateCustomerRequest, customer);
+    updateCustomerRequest.update(customer);
     customer = customerService.saveCustomer(customer);
     return CustomerResponse.from(customer);
   }
 
+  @ResponseStatus(HttpStatus.NO_CONTENT)
   @DeleteMapping("/{id}")
-  public CustomerResponse deleteCustomer(@PathVariable Long id) {
+  public void deleteCustomer(@PathVariable Long id) {
     Customer customer = customerService.validateAndGetCustomer(id);
     customerService.deleteCustomer(customer);
-    return CustomerResponse.from(customer);
   }
 }

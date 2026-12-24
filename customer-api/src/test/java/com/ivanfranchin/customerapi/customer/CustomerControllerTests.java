@@ -128,18 +128,14 @@ class CustomerControllerTests {
   }
 
   @Test
-  void deleteCustomerShouldReturnDeletedCustomer() throws Exception {
+  void deleteCustomerShouldReturn204() throws Exception {
     Customer customer = new Customer();
     customer.setId(1L);
     customer.setFirstName("Ivan");
     customer.setLastName("Franchin");
     when(customerService.validateAndGetCustomer(1L)).thenReturn(customer);
 
-    mockMvc
-        .perform(delete("/api/customers/1"))
-        .andExpect(status().isOk())
-        .andExpect(jsonPath("$.id").value(1))
-        .andExpect(jsonPath("$.firstName").value("Ivan"));
+    mockMvc.perform(delete("/api/customers/1")).andExpect(status().isNoContent());
 
     verify(customerService).deleteCustomer(customer);
   }
