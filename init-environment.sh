@@ -3,7 +3,7 @@
 source scripts/my-functions.sh
 
 MYSQL_VERSION="5.7.44"
-PROXYSQL_VERSION="3.0.1"
+PROXYSQL_VERSION="3.1.14"
 
 echo
 echo "Starting environment"
@@ -19,6 +19,7 @@ echo "Starting mysql-master container"
 echo "-------------------------------"
 docker run -d \
   --name mysql-master \
+  --platform linux/amd64 \
   --network=springboot-proxysql-mysql \
   --restart=unless-stopped \
   --env "MYSQL_ROOT_PASSWORD=secret" \
@@ -41,6 +42,7 @@ echo "Starting mysql-slave-1 container"
 echo "--------------------------------"
 docker run -d \
   --name mysql-slave-1 \
+  --platform linux/amd64 \
   --network=springboot-proxysql-mysql \
   --restart=unless-stopped \
   --env "MYSQL_ROOT_PASSWORD=secret" \
@@ -60,6 +62,7 @@ echo "Starting mysql-slave-2 container"
 echo "--------------------------------"
 docker run -d \
   --name mysql-slave-2 \
+  --platform linux/amd64 \
   --network=springboot-proxysql-mysql \
   --restart=unless-stopped \
   --env "MYSQL_ROOT_PASSWORD=secret" \
