@@ -243,6 +243,24 @@ On [ivangfr.github.io](https://ivangfr.github.io), I have compiled my Proof-of-C
   ./shutdown-environment.sh
   ```
 
+## Code Formatting
+
+Uses [Spotless Maven Plugin](https://github.com/diffplug/spotless/tree/main/plugin-maven) + [Google Java Format](https://github.com/google/google-java-format) for automated formatting.
+
+- **Check formatting:**
+
+  ```bash
+  ./mvnw spotless:check
+  ```
+
+- **Auto-fix formatting:**
+
+  ```bash
+  ./mvnw spotless:apply
+  ```
+
+Formatting is enforced automatically during `./mvnw test`.
+
 ## How to optimize PNG screenshots in documentation folder
 
 \[**Medium**\]: [**How I Reduce GIF and Screenshot Sizes for My Technical Articles on macOS**](https://medium.com/itnext/how-i-reduce-gif-and-screenshot-sizes-for-my-technical-articles-on-macos-7fea331afc68)
